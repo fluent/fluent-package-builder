@@ -42,18 +42,26 @@ class GemfileUpdateChecker
   # Some gems keep releasing teeny updates for an older series after a newer
   # minor or major version, e.g. elasticsearch 8.19.3 after 9.x. So look for
   # the latest teeny update in all released versions, not only in the latest one.
+  # The versions API returns one entry per platform build. Take the teeny update
+  # only from versions that have a `ruby` build, because some older series have
+  # releases only for other platforms, e.g. jrjackson 0.3.9 only for java.
   def fetch_latest_teeny_version(gem, version)
     current_version = Gem::Version.new(version)
     upper_bound = current_version.bump
     released_versions = []
+    ruby_platform_versions = []
     URI.open("https://rubygems.org/api/v1/versions/#{gem}.json") do |request|
-      versions = JSON.parse(request.read).map { |entry| Gem::Version.new(entry["number"]) }
-      released_versions = versions.reject(&:prerelease?)
+      JSON.parse(request.read).each do |entry|
+        entry_version = Gem::Version.new(entry["number"])
+        next if entry_version.prerelease?
+        released_versions << entry_version
+        ruby_platform_versions << entry_version if entry["platform"] == Gem::Platform::RUBY
+      end
     end
 
     latest_version = version
     messages = []
-    latest_teeny_version = released_versions.select { |v| v > current_version && v < upper_bound }.max
+    latest_teeny_version = ruby_platform_versions.select { |v| v > current_version && v < upper_bound }.max
     if latest_teeny_version
       if @freeze_in_lts.include?(gem)
         messages << @pastel.red.on_black("WARN: skip even though teeny update #{gem} #{latest_teeny_version} for LTS")
