@@ -29,25 +29,51 @@ class GemfileUpdateChecker
   end
 
   def fetch_latest_version(gem, version)
+    return fetch_latest_teeny_version(gem, version) if @options[:lts]
+
     latest_version = version
-    message = ""
     URI.open("https://rubygems.org/api/v1/gems/#{gem}.json") do |request|
-      fetched_version = JSON.parse(request.read)["version"]
-      if @options[:lts]
-        if Gem::Version.new(fetched_version) < Gem::Version.new(version).bump
-          if @freeze_in_lts.include?(gem)
-            message = @pastel.red.on_black ( "WARN: skip even though teeny update #{gem} #{fetched_version} for LTS" )
-          else
-            latest_version = fetched_version
-          end
-        else
-          message = @pastel.yellow.on_black ( "WARN: skip #{gem} #{fetched_version} for LTS" )
-        end
-      else
-        latest_version = fetched_version
+      latest_version = JSON.parse(request.read)["version"]
+    end
+    [latest_version, ""]
+  end
+
+  # LTS takes only teeny updates, the same range as `~> version`.
+  # Some gems keep releasing teeny updates for an older series after a newer
+  # minor or major version, e.g. elasticsearch 8.19.3 after 9.x. So look for
+  # the latest teeny update in all released versions, not only in the latest one.
+  # The versions API returns one entry per platform build. Take the teeny update
+  # only from versions that have a `ruby` build, because some older series have
+  # releases only for other platforms, e.g. jrjackson 0.3.9 only for java.
+  def fetch_latest_teeny_version(gem, version)
+    current_version = Gem::Version.new(version)
+    upper_bound = current_version.bump
+    released_versions = []
+    ruby_platform_versions = []
+    URI.open("https://rubygems.org/api/v1/versions/#{gem}.json") do |request|
+      JSON.parse(request.read).each do |entry|
+        entry_version = Gem::Version.new(entry["number"])
+        next if entry_version.prerelease?
+        released_versions << entry_version
+        ruby_platform_versions << entry_version if entry["platform"] == Gem::Platform::RUBY
       end
     end
-    [latest_version, message]
+
+    latest_version = version
+    messages = []
+    latest_teeny_version = ruby_platform_versions.select { |v| v > current_version && v < upper_bound }.max
+    if latest_teeny_version
+      if @freeze_in_lts.include?(gem)
+        messages << @pastel.red.on_black("WARN: skip even though teeny update #{gem} #{latest_teeny_version} for LTS")
+      else
+        latest_version = latest_teeny_version.to_s
+      end
+    end
+    latest_released_version = released_versions.max
+    if latest_released_version && latest_released_version >= upper_bound
+      messages << @pastel.yellow.on_black("WARN: skip #{gem} #{latest_released_version} for LTS")
+    end
+    [latest_version, messages.join(" ")]
   end
 
   def show_latest_version(gem, version, latest_version, appendix = "")
