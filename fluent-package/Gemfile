@@ -18,9 +18,9 @@ gem "bundler", BUNDLER_VERSION
 gem "cool.io", "1.11.0",  platforms: no_fat_gem
 gem "sigdump", "0.2.5"
 gem "http_parser.rb", "0.8.1"
-gem "yajl-ruby", "1.4.3"
+gem "yajl-ruby", "1.4.5"
 gem "serverengine", "2.4.0"
-gem "msgpack", "1.8.7"
+gem "msgpack", "1.8.8"
 gem "oj", "3.17.8"
 gem "tzinfo", "2.0.6"
 gem "tzinfo-data", "1.2026.6"
@@ -28,7 +28,7 @@ gem "tzinfo-data", "1.2026.6"
 # Fluentd v1.19.0 requires io-event 1.10.x or before.
 # The dependency condition cannot be met with async >= 2.25
 gem "async", "2.46.0"
-gem "async-http", "0.105.0"
+gem "async-http", "0.106.0"
 gem "webrick", "1.9.2"
 
 if ENV["INSTALL_GEM_FROM_LOCAL_REPO"]
@@ -61,7 +61,7 @@ end
 
 # plugin gems
 
-gem "elasticsearch", "9.5.0"
+gem "elasticsearch", "9.6.0"
 gem "fluent-plugin-elasticsearch", "6.0.0"
 gem "ruby-kafka", "1.5.0"
 gem "digest-murmurhash", "1.1.1"
@@ -69,23 +69,23 @@ gem "fluent-plugin-kafka", "0.19.9"
 gem "prometheus-client", "5.0.0"
 gem "fluent-plugin-prometheus", "2.3.0"
 gem "fluent-plugin-prometheus_pushgateway", "0.2.1"
-gem "jmespath", "1.6.2"
-gem "aws-partitions", "1.1311.0"
-gem "aws-sdk-core", "3.272.0"
-gem "aws-sdk-kms", "1.145.0"
-gem "aws-sdk-sqs", "1.131.0"
+gem "jmespath", "1.7.0"
+gem "aws-partitions", "1.1326.0"
+gem "aws-sdk-core", "3.278.0"
+gem "aws-sdk-kms", "1.149.0"
+gem "aws-sdk-sqs", "1.135.0"
 gem "aws-sigv4", "1.12.1"
-gem "aws-sdk-s3", "1.245.2"
+gem "aws-sdk-s3", "1.250.0"
 gem "fluent-plugin-s3", "1.8.6"
 gem "httpclient", "2.11.0"
 gem "fluent-diagtool", "1.0.5"
 gem "td", "0.21.0"
-gem "td-client", "3.1.0"
+gem "td-client", "3.1.1"
 gem "fluent-plugin-td", "1.2.0"
 gem "webhdfs", "0.11.0"
 gem "fluent-plugin-webhdfs", "1.6.0"
 gem "fluent-plugin-record-modifier", "2.2.1"
-gem "fluent-plugin-rewrite-tag-filter", "2.4.1"
+gem "fluent-plugin-rewrite-tag-filter", "2.5.0"
 gem "fluent-plugin-sd-dns", "0.1.0"
 gem "fluent-plugin-flowcounter-simple", "0.1.0"
 gem "mini_portile2", "2.8.9"
@@ -104,7 +104,7 @@ gem "ffi", "1.17.4", platforms: windows_platforms
 # Use officially released version when PR was merged and released.
 #gem "ffi-win32-extensions", "1.1.0", platforms: windows_platforms
 # fiddle gem that isn't default gems as of Ruby 3.5
-gem "fiddle", "1.1.8", platforms: windows_platforms
+gem "fiddle", "1.1.9", platforms: windows_platforms
 gem "win32-event", "0.6.3", platforms: windows_platforms
 gem "win32-ipc", "0.7.0", platforms: windows_platforms
 # Use officially released version when PR was merged and released.
