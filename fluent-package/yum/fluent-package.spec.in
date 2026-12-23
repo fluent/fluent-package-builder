@@ -495,6 +495,9 @@ fi
 # NOTE: %{_tmpfilesdir} is available since CentOS 7
 %attr(0755,fluentd,fluentd) %dir /tmp/@PACKAGE_DIR@
 %changelog
+* Fri Jan 29 2027 Kentaro Hayashi <hayashi@clear-code.com> - 6.1.2-1
+- New upstream release.
+
 * Thu Nov 19 2026 Kentaro Hayashi <hayashi@clear-code.com> - 6.1.1-1
 - New upstream release.
 
