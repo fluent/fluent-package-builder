@@ -30,9 +30,9 @@ RUN \
   choco feature disable --name=showDownloadProgress && \
   choco install -y git wixtoolset 7zip && \
   # Required CMake 3.x to build cmetrics gem
-  choco install -y cmake --version=3.31.6 --installargs 'ADD_CMAKE_TO_PATH=System' && \
-  choco install -y msys2 --params /NoUpdate --version=20260611.0.0 && \
-  choco install ruby -y --version=3.4.11.1 && \
+  choco install -y cmake --version=3.31.12 --installargs 'ADD_CMAKE_TO_PATH=System' && \
+  choco install -y msys2 --params /NoUpdate --version=20261216.0.0 && \
+  choco install ruby -y --version=3.4.13.1 && \
   refreshenv && \
   ridk install 3 && \
   gem install --no-document --force bundler builder
