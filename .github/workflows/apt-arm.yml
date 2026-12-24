@@ -7,6 +7,11 @@ on:
       - fluent-package-v6
   pull_request:
   workflow_dispatch:
+    inputs:
+      keep-debug-packages:
+        description: "Keep debug packages (dbgsym, debuginfo, debugsource) in the build results"
+        type: boolean
+        default: false
 concurrency:
   group: ${{ github.head_ref || github.sha }}-${{ github.workflow }}
   cancel-in-progress: true
@@ -36,6 +41,7 @@ jobs:
           rake-job: ${{ matrix.rake-job }}-arm64
           next-major: 'false'
           cache-group: v6
+          keep-debug: ${{ inputs.keep-debug-packages || false }}
           rake-options: ${{ matrix.rake-options }}
 
   check_package_size:
