@@ -7,7 +7,7 @@ COMPAT_SERVICE_NAME = "td-agent"
 PACKAGE_DIR = "fluent"
 COMPAT_PACKAGE_DIR = COMPAT_SERVICE_NAME
 
-FLUENTD_REVISION = '8729f544eebe0e8df6f79764a16a0f3f0c7fc59f' # v1.19.4 (Sep 28)
+FLUENTD_REVISION = '57645a91420f2864f60626a5ded1074ee08b60e6' # v1.19.5 RC (Dec 24)
 FLUENTD_LOCAL_GEM_REPO = "file://" + File.expand_path(File.join(__dir__, "local_gem_repo"))
 
 # https://github.com/jemalloc/jemalloc/releases
