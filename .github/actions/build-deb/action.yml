@@ -15,6 +15,10 @@ inputs:
   cache-group:
     description: 'Cache group identifier'
     required: true
+  keep-debug:
+    description: 'Whether to keep debug packages in the build results'
+    required: false
+    default: 'false'
 
 runs:
   using: "composite"
@@ -28,7 +32,7 @@ runs:
           fluent-apt-source/apt/repositories
           fluent-lts-apt-source/apt/repositories
           v7-test/fluent-package/apt/repositories
-        key: ${{ runner.os }}-cache-${{ inputs.rake-job }}-${{ runner.arch }}-${{ inputs.cache-group }}-${{ hashFiles('**/config.rb', '**/Rakefile', '**/Gemfile*', 'fluent-package/templates/**', 'fluent-package/debian/**', 'fluent-package/apt/**/Dockerfile') }}
+        key: ${{ runner.os }}-cache-${{ inputs.rake-job }}-${{ runner.arch }}-${{ inputs.cache-group }}${{ inputs.keep-debug == 'true' && '-debug' || '' }}-${{ hashFiles('**/config.rb', '**/Rakefile', '**/Gemfile*', 'fluent-package/templates/**', 'fluent-package/debian/**', 'fluent-package/apt/**/Dockerfile') }}
 
     - uses: ruby/setup-ruby@0dafeac902942906541bc140009cdbf32665b601 # v1.315.0
       with:
@@ -60,6 +64,18 @@ runs:
         git config user.name "Fluentd developers"
         git am fluent-package/bump-version-v7.patch
         rake apt:build APT_TARGETS=${{ inputs.rake-job }} ${{ inputs.rake-options }}
+
+    - name: Remove debug symbol packages
+      if: ${{ steps.cache-deb.outputs.cache-hit != 'true' && inputs.keep-debug != 'true' }}
+      shell: bash
+      run: |
+        for dir in fluent-package/apt/repositories \
+                   fluent-apt-source/apt/repositories \
+                   fluent-lts-apt-source/apt/repositories \
+                   v7-test/fluent-package/apt/repositories; do
+          [ -d "$dir" ] || continue
+          find "$dir" -type f \( -name '*-dbgsym_*.deb' -o -name '*.ddeb' \) -delete -print
+        done
 
     - name: Upload fluent-package deb
       if: ${{ inputs.next-major != 'true' }}
