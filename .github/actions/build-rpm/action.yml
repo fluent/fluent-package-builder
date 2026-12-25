@@ -104,12 +104,13 @@ runs:
       if: ${{ steps.cache-rpm.outputs.cache-hit != 'true' && inputs.keep-debug != 'true' }}
       shell: bash
       run: |
-        find fluent-package/yum/repositories \
-             fluent-release/yum/repositories \
-             fluent-lts-release/yum/repositories \
-             v7-test/fluent-package/yum/repositories \
-             -type f \( -name '*-debuginfo-*.rpm' -o -name '*-debugsource-*.rpm' \) \
-             -print -delete 2>/dev/null || true
+        for dir in fluent-package/yum/repositories \
+                   fluent-release/yum/repositories \
+                   fluent-lts-release/yum/repositories \
+                   v7-test/fluent-package/yum/repositories; do
+          [ -d "$dir" ] || continue
+          find "$dir" -type f \( -name '*-debuginfo-*.rpm' -o -name '*-debugsource-*.rpm' \) -delete -print
+        done
 
     - name: Upload fluent-package rpm
       if: ${{ inputs.next-major != 'true' }}

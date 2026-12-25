@@ -69,12 +69,13 @@ runs:
       if: ${{ steps.cache-deb.outputs.cache-hit != 'true' && inputs.keep-debug != 'true' }}
       shell: bash
       run: |
-        find fluent-package/apt/repositories \
-             fluent-apt-source/apt/repositories \
-             fluent-lts-apt-source/apt/repositories \
-             v7-test/fluent-package/apt/repositories \
-             -type f \( -name '*-dbgsym_*.deb' -o -name '*.ddeb' \) \
-             -print -delete 2>/dev/null || true
+        for dir in fluent-package/apt/repositories \
+                   fluent-apt-source/apt/repositories \
+                   fluent-lts-apt-source/apt/repositories \
+                   v7-test/fluent-package/apt/repositories; do
+          [ -d "$dir" ] || continue
+          find "$dir" -type f \( -name '*-dbgsym_*.deb' -o -name '*.ddeb' \) -delete -print
+        done
 
     - name: Upload fluent-package deb
       if: ${{ inputs.next-major != 'true' }}

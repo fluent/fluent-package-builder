@@ -41,7 +41,7 @@ jobs:
           rake-job: ${{ matrix.rake-job }}
           next-major: 'false'
           cache-group: v6
-          keep-debug: ${{ inputs.keep-debug-packages || false }}
+          keep-debug: ${{ inputs.keep-debug-packages || startsWith(github.head_ref, 'release-') }}
 
   build-next:
     name: Build next major
