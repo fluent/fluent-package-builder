@@ -1,11 +1,43 @@
 #!/bin/bash
 
-sudo apt update
+DOWNLOAD_TIMEOUT=180
+
+switch_apt_mirror() {
+  echo "::warning::Download from the Azure Ubuntu mirror took too long. Switch to the official mirror."
+  # GitHub runners list the Azure mirror in apt-mirrors.txt or in sources,
+  # so rewrite every file under /etc/apt which has it.
+  sudo grep -rlE 'azure\.(archive|ports)\.ubuntu\.com' /etc/apt | \
+    xargs -r sudo sed -i -E 's/azure\.(archive|ports)\.ubuntu\.com/\1.ubuntu.com/g'
+}
+
+# apt's own Acquire::*::Timeout only works when no data comes at all,
+# so a very slow mirror is not detected. Limit only the download part,
+# because install part can take long for other reasons.
+apt_update() {
+  sudo timeout ${DOWNLOAD_TIMEOUT} apt-get update
+  if [ $? -eq 124 ]; then
+    switch_apt_mirror
+    sudo apt-get update
+  fi
+}
+
+apt_download() {
+  sudo timeout ${DOWNLOAD_TIMEOUT} apt-get install -y --download-only "$@"
+  if [ $? -eq 124 ]; then
+    switch_apt_mirror
+    sudo apt-get update
+    sudo apt-get install -y --download-only "$@"
+  fi
+}
+
+apt_update
 if apt-cache show incus-base > /dev/null 2>&1; then
-  sudo apt install -y -V incus-base
+  incus_package=incus-base
 else
-  sudo apt install -y -V incus
+  incus_package=incus
 fi
+apt_download ${incus_package}
+sudo apt install -y -V ${incus_package}
 
 # Allow egress network traffic flows for Incus
 # https://linuxcontainers.org/incus/docs/main/howto/network_bridge_firewalld/#prevent-connectivity-issues-with-incus-and-docker
