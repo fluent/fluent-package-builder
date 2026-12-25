@@ -14,18 +14,20 @@ switch_apt_mirror() {
 # so a very slow mirror is not detected. Limit only the download part,
 # because install part can take long for other reasons.
 apt_update() {
-  sudo timeout ${DOWNLOAD_TIMEOUT} apt-get update || {
+  sudo timeout ${DOWNLOAD_TIMEOUT} apt-get update
+  if [ $? -eq 124 ]; then
     switch_apt_mirror
     sudo apt-get update
-  }
+  fi
 }
 
 apt_download() {
-  sudo timeout ${DOWNLOAD_TIMEOUT} apt-get install -y --download-only "$@" || {
+  sudo timeout ${DOWNLOAD_TIMEOUT} apt-get install -y --download-only "$@"
+  if [ $? -eq 124 ]; then
     switch_apt_mirror
     sudo apt-get update
     sudo apt-get install -y --download-only "$@"
-  }
+  fi
 }
 
 apt_update
