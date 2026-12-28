@@ -55,7 +55,12 @@ try {
         @{ Name = '-c PATH (spaced value)'; ArgLine = '-c C:\some\path\fluent.conf'; ExpectDuplicateError = $false },
         @{ Name = '--config=PATH (attached value)'; ArgLine = '--config=C:\some\path\fluent.conf'; ExpectDuplicateError = $false },
         @{ Name = 'no config option'; ArgLine = ''; ExpectDuplicateError = $true },
-        @{ Name = '--show-plugin-config=KEY (attached value)'; ArgLine = '--show-plugin-config=key'; ExpectDuplicateError = $false }
+        @{ Name = '--show-plugin-config=KEY (attached value)'; ArgLine = '--show-plugin-config=key'; ExpectDuplicateError = $false },
+        @{ Name = 'quoted -cPATH with a space'; ArgLine = '"-cC:\some path\fluent.conf"'; ExpectDuplicateError = $false },
+        @{ Name = 'quoted --config=PATH with a space'; ArgLine = '"--config=C:\some path\fluent.conf"'; ExpectDuplicateError = $false },
+        @{ Name = 'quoted --show-plugin-config=KEY'; ArgLine = '"--show-plugin-config=input:dummy"'; ExpectDuplicateError = $false },
+        @{ Name = '-v without a config option'; ArgLine = '-v'; ExpectDuplicateError = $true },
+        @{ Name = '-o "C:\some path\fluent.log" without a config option'; ArgLine = '-o "C:\some path\fluent.log"'; ExpectDuplicateError = $true }
     )
 
     $failures = 0
