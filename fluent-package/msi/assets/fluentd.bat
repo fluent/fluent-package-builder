@@ -38,6 +38,9 @@ for %%p in (%*) do (
     if "%%p"=="--help" set PREVENT_DUPLICATE_LAUNCH=0
     if "%%p"=="--show-plugin-config" set PREVENT_DUPLICATE_LAUNCH=0
     if "%%p"=="-v" set HAS_SHORT_VERBOSE_OPTION=1
+    rem -c also accepts the config path attached without a space, as in -cPATH
+    set "arg=%%p"
+    if "!arg:~0,2!"=="-c" set PREVENT_DUPLICATE_LAUNCH=0
 )
 
 @rem Abort if the fluentdwinsvc service is running and the config path is not specified.
