@@ -302,7 +302,7 @@ GEM
     ruby-kafka (1.5.0)
       digest-crc
     ruby-progressbar (1.13.0)
-    rubyzip (3.10.1)
+    rubyzip (3.7.0)
     serverengine (2.4.0)
       base64 (~> 0.1)
       logger (~> 1.4)
