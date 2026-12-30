@@ -38,6 +38,11 @@ for %%p in (%*) do (
     if "%%p"=="--help" set PREVENT_DUPLICATE_LAUNCH=0
     if "%%p"=="--show-plugin-config" set PREVENT_DUPLICATE_LAUNCH=0
     if "%%p"=="-v" set HAS_SHORT_VERBOSE_OPTION=1
+    rem The value can be attached, as in -cPATH, and the whole argument can be quoted
+    set "arg=%%~p"
+    if "!arg:~0,2!"=="-c" set PREVENT_DUPLICATE_LAUNCH=0
+    if "!arg:~0,9!"=="--config=" set PREVENT_DUPLICATE_LAUNCH=0
+    if "!arg:~0,21!"=="--show-plugin-config=" set PREVENT_DUPLICATE_LAUNCH=0
 )
 
 @rem Abort if the fluentdwinsvc service is running and the config path is not specified.
